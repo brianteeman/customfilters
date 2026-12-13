@@ -20,6 +20,18 @@ The extension is not yet ready for production use.
 - Apply filtering in SQL so Joomla's normal pagination and total-result count remain correct.
 - Leave all unconfigured menu items and other component views untouched.
 
+## Filter display
+
+The checkbox options within each custom-field filter are displayed horizontally and wrap onto additional lines when needed. This keeps each filter group compact while remaining responsive on smaller screens.
+
+The default markup uses Joomla's Bootstrap utility classes:
+
+```html
+<div class="d-flex flex-wrap gap-3">
+```
+
+To change the presentation, create a template override at `templates/YOUR_TEMPLATE/html/plg_system_customfilters/default.php` and adjust the classes there. For example, use `flex-column` instead of `flex-wrap` to stack the options vertically.
+
 ## Repository structure
 
 The installable plugin lives in `plg_system_customfilters`. The repository also contains packaging and release workflows, documentation and the update manifest.
