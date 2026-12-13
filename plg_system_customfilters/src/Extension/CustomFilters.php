@@ -126,7 +126,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         foreach ($fields as $fieldId) {
             $fieldQuery = $db->createQuery()
-                ->select($db->quoteName(['title', 'alias', 'fieldparams', 'access']))
+                ->select($db->quoteName(['title', 'name', 'fieldparams', 'access']))
                 ->from($db->quoteName('#__fields'))
                 ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
                 ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
@@ -182,7 +182,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 continue;
             }
 
-            $current = $app->getInput()->get($field['alias'], [], 'array');
+            $current = $app->getInput()->get($field['name'], [], 'array');
 
             if (!is_array($current)) {
                 $current = [$current];
@@ -208,7 +208,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
             $filters[] = [
                 'id'      => (int) $fieldId,
-                'alias'   => $field['alias'],
+                'alias'   => $field['name'],
                 'title'   => $field['title'],
                 'options' => $options,
             ];
