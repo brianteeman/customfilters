@@ -8,11 +8,11 @@
  * @license     GNU General Public License version 2 or later
  */
 
-namespace Teeman\\Plugin\\System\\CustomFilters\\Site\\Model;
+namespace Teeman\Plugin\System\CustomFilters\Site\Model;
 
 defined('_JEXEC') or die;
 
-use Joomla\\Component\\Content\\Site\\Model\\ArticlesModel as CoreArticlesModel;
+use Joomla\Component\Content\Site\Model\ArticlesModel as CoreArticlesModel;
 
 /**
  * Extension point for applying custom-field filters to Joomla article queries.
