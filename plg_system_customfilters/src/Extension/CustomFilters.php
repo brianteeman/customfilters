@@ -12,6 +12,7 @@ namespace Teeman\Plugin\System\CustomFilters\Extension;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Event\Content\AfterTitleEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -190,11 +191,15 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             foreach ($values as $index => $value) {
                 $value = (string) $value;
 
+                $label = $optionLabels[$value] ?? $value;
+                $token = ApplicationHelper::stringURLSafe($label);
+
                 $options[] = [
                     'id'       => 'custom-filter-' . $fieldId . '-' . $index,
                     'value'    => $value,
-                    'label'    => $optionLabels[$value] ?? $value,
-                    'selected' => in_array($value, $current, true),
+                    'urlValue' => $token,
+                    'label'    => $label,
+                    'selected' => in_array($token, $current, true),
                 ];
             }
 
