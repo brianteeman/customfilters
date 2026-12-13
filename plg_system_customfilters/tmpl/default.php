@@ -51,7 +51,7 @@ $filters = $displayData['filters'] ?? [];
 
     <input type="hidden" name="option" value="com_content">
     <input type="hidden" name="view" value="category">
-    <input type="hidden" name="layout" value="blog">
+    <input type="hidden" name="layout" value="<?php echo htmlspecialchars($displayData['layout'] ?? 'blog', ENT_QUOTES, 'UTF-8'); ?>">
     <input type="hidden" name="id" value="<?php echo (int) ($displayData['categoryId'] ?? 0); ?>">
     <input type="hidden" name="Itemid" value="<?php echo (int) ($displayData['menuItemId'] ?? 0); ?>">
 </form>
