@@ -80,7 +80,25 @@ final class ArticlesModel extends CoreArticlesModel
             return $query;
         }
 
+        $viewLevels = array_map('intval', Factory::getApplication()->getIdentity()->getAuthorisedViewLevels());
+        $viewLevels = $viewLevels ?: [1];
+
         foreach ($fieldIds as $fieldId) {
+            $fieldQuery = $db->createQuery()
+                ->select('1')
+                ->from($db->quoteName('#__fields'))
+                ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
+                ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
+                ->where($db->quoteName('state') . ' = 1')
+                ->where($db->quoteName('type') . ' IN (' . $db->quote('list') . ', ' . $db->quote('checkboxes') . ')')
+                ->where($db->quoteName('access') . ' IN (' . implode(',', $viewLevels) . ')');
+
+            $db->setQuery($fieldQuery);
+
+            if (!$db->loadResult()) {
+                continue;
+            }
+
             $values = $requestedFilters[$fieldId] ?? [];
 
             if (!is_array($values)) {
