@@ -16,6 +16,7 @@ use Joomla\CMS\Event\Content\AfterTitleEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Router\Route;
 use Joomla\Event\SubscriberInterface;
 use Teeman\Plugin\System\CustomFilters\Factory\CustomFiltersMVCFactory;
 
@@ -189,8 +190,10 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             $html .= '</select></div>';
         }
 
-        $html .= '<div class="col-auto">';
+        $html .= '<div class="col-auto d-flex gap-2">';
         $html .= '<button type="submit" class="btn btn-primary">' . Text::_('PLG_SYSTEM_CUSTOMFILTERS_APPLY') . '</button>';
+        $clearUrl = Route::_('index.php?option=com_content&view=category&layout=blog&id=' . (int) $app->getInput()->getInt('id') . '&Itemid=' . (int) $activeMenu->id);
+        $html .= '<a class="btn btn-outline-secondary" href="' . htmlspecialchars($clearUrl, ENT_QUOTES, 'UTF-8') . '">' . Text::_('PLG_SYSTEM_CUSTOMFILTERS_CLEAR') . '</a>';
         $html .= '</div></div></form>';
 
         $event->addResult($html);
