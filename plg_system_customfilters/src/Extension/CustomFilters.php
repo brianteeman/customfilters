@@ -16,7 +16,6 @@ use Joomla\CMS\Event\Content\AfterTitleEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Uri\Uri;
 use Joomla\Event\SubscriberInterface;
 use Teeman\Plugin\System\CustomFilters\Factory\CustomFiltersMVCFactory;
 
