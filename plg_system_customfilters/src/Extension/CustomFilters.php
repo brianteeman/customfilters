@@ -8,14 +8,14 @@
  * @license     GNU General Public License version 2 or later
  */
 
-namespace Teeman\Plugin\System\CustomFilters\Extension;
+namespace Teeman\\Plugin\\System\\CustomFilters\\Extension;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
-use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\Event\SubscriberInterface;
-use Teeman\Plugin\System\CustomFilters\Factory\CustomFiltersMVCFactory;
+use Joomla\\CMS\\Factory;
+use Joomla\\CMS\\Plugin\\CMSPlugin;
+use Joomla\\Event\\SubscriberInterface;
+use Teeman\\Plugin\\System\\CustomFilters\\Factory\\CustomFiltersMVCFactory;
 
 /**
  * System plugin for database-backed custom-field filtering.
@@ -45,7 +45,15 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     {
         $app = $this->getApplication();
 
-        if (!$app->isClient('site') || $app->getInput()->getCmd('option') !== 'com_content') {
+        if (!$app->isClient('site')) {
+            return;
+        }
+
+        if (!headers_sent()) {
+            header('X-Custom-Filters-Plugin: active');
+        }
+
+        if ($app->getInput()->getCmd('option') !== 'com_content') {
             return;
         }
 
@@ -54,10 +62,14 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
         }
 
         $component = $app->bootComponent('com_content');
-        $factory = new CustomFiltersMVCFactory('\\Joomla\\Component\\Content');
-        $factory->setDatabase(Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class));
-        $factory->setDispatcher(Factory::getContainer()->get(\Joomla\Event\DispatcherInterface::class));
+        $factory = new CustomFiltersMVCFactory('\\\\Joomla\\\\Component\\\\Content');
+        $factory->setDatabase(Factory::getContainer()->get(\\Joomla\\Database\\DatabaseInterface::class));
+        $factory->setDispatcher(Factory::getContainer()->get(\\Joomla\\Event\\DispatcherInterface::class));
 
         $component->setMVCFactory($factory);
+
+        if (!headers_sent()) {
+            header('X-Custom-Filters-Factory: replaced');
+        }
     }
 }
