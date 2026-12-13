@@ -8,14 +8,14 @@
  * @license     GNU General Public License version 2 or later
  */
 
-namespace Teeman\\Plugin\\System\\CustomFilters\\Site\\Model;
+namespace Teeman\Plugin\System\CustomFilters\Site\Model;
 
 defined('_JEXEC') or die;
 
-use Joomla\\CMS\\Factory;
-use Joomla\\CMS\\Plugin\\PluginHelper;
-use Joomla\\Component\\Content\\Site\\Model\\ArticlesModel as CoreArticlesModel;
-use Joomla\\Registry\\Registry;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Component\Content\Site\Model\ArticlesModel as CoreArticlesModel;
+use Joomla\Registry\Registry;
 
 /**
  * Applies configured custom-field filters to Joomla article queries.
@@ -117,7 +117,7 @@ final class ArticlesModel extends CoreArticlesModel
     /**
      * Add active custom-field filters to Joomla's pagination URLs.
      *
-     * @return \\Joomla\\CMS\\Pagination\\Pagination
+     * @return \Joomla\CMS\Pagination\Pagination
      */
     public function getPagination()
     {
