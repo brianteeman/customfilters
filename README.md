@@ -32,6 +32,18 @@ The default markup uses Joomla's Bootstrap utility classes:
 
 To change the presentation, create a template override at `templates/YOUR_TEMPLATE/html/plg_system_customfilters/default.php` and adjust the classes there. For example, use `flex-column` instead of `flex-wrap` to stack the options vertically.
 
+## Preselecting filters with a URL
+
+You can create a link that opens a configured category menu item with one or more custom-field filters already selected. Use the Joomla custom-field IDs in the `cf` query parameter, with each selected value supplied as a separate array parameter.
+
+For example, assuming the Colour field has ID `13`, the Size field has ID `14`, the category ID is `2`, and the menu item ID is `123`:
+
+```text
+index.php?option=com_content&view=category&layout=blog&id=2&Itemid=123&cf[13][]=r&cf[13][]=g&cf[14][]=s
+```
+
+This example preselects the values `r` and `g` for Colour and `s` for Size. Replace the example IDs and values with those used by your site. Multiple values for a field must be supplied as separate `cf[FIELD_ID][]` parameters; comma-separated values are not supported.
+
 ## Repository structure
 
 The installable plugin lives in `plg_system_customfilters`. The repository also contains packaging and release workflows, documentation and the update manifest.
