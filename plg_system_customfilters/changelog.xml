@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<changelogs>
+    <changelog>
+        <release>0.1.0</release>
+        <date>2026-12-13</date>
+        <description>
+            <item>Added configurable filters for Joomla Category Blog and Category List menu items.</item>
+            <item>Added support for published List and Checkboxes article custom fields.</item>
+            <item>Built filter options from values assigned to published articles in the menu item's main category.</item>
+            <item>Applied selected field values in the article database query before pagination, using OR within a field and AND between fields.</item>
+            <item>Preserved selected filters in pagination links and supported URL-based filter preselection.</item>
+            <item>Added an overridable frontend filter controls layout.</item>
+            <item>Applied article publication, viewing-access and menu-item language restrictions when building available filter options.</item>
+        </description>
+    </changelog>
+</changelogs>

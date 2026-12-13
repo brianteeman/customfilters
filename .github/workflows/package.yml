@@ -1,0 +1,28 @@
+name: Build Joomla plugin package
+
+on:
+  push:
+    branches:
+      - development
+      - feature/**
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: Build installable ZIP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create plugin package
+        run: cd plg_system_customfilters && zip -r ../plg_system_customfilters.zip . -x '*.DS_Store'
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: plg_system_customfilters
+          path: plg_system_customfilters.zip
+          if-no-files-found: error
+          retention-days: 14
