@@ -127,7 +127,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         foreach ($fields as $fieldId) {
             $fieldQuery = $db->createQuery()
-                ->select($db->quoteName(['title', 'fieldparams']))
+                ->select($db->quoteName(['title', 'fieldparams', 'access']))
                 ->from($db->quoteName('#__fields'))
                 ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
                 ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
