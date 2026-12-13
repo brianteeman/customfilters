@@ -4,6 +4,8 @@
         <release>0.1.0</release>
         <date>2026-12-13</date>
         <description>
+            <item>Added plugin settings for selecting Category Blog menu items and published article custom fields.</item>
+            <item>Limited the custom Articles model replacement to configured Category Blog menu items.</item>
             <item>Initial proof-of-concept development.</item>
         </description>
     </changelog>
