@@ -48,15 +48,15 @@ To change the presentation, create a template override at `templates/YOUR_TEMPLA
 
 ## Preselecting filters with a URL
 
-You can create a link that opens a configured category menu item with one or more custom-field filters already selected. The query parameter name is the custom field's Joomla `name`, and the parameter value is the exact stored field value. Multiple selections for the same field are comma-separated.
+You can create a link that opens a configured category menu item with one or more custom-field filters already selected. The query parameter name is the custom field's Joomla `name`. Values are based on the displayed option labels, converted to lowercase URL-friendly strings; they are not the underlying values stored in the database. Multiple selections for the same field are comma-separated.
 
 For example:
 
 ```text
-index.php?Itemid=123&colour=r,g&size=big%20and%20tall
+/blog-test?colour=green,red&material=linen&size=medium
 ```
 
-This example preselects the values `r` and `g` for Colour and `big and tall` for Size. Spaces and other URL-sensitive characters are URL-encoded. A comma is reserved as the separator between multiple selected values.
+This example selects the displayed options Green and Red for Colour, Linen for Material, and Medium for Size. The plugin translates these URL values back to the corresponding stored custom-field values when filtering articles. The SEF menu route identifies the menu item, so the URL does not need an `Itemid` query parameter. A comma is reserved as the separator between multiple selected values.
 
 ## Repository structure
 
