@@ -20,6 +20,20 @@ The extension is not yet ready for production use.
 - Apply filtering in SQL so Joomla's normal pagination and total-result count remain correct.
 - Leave all unconfigured menu items and other component views untouched.
 
+## How filter selections are combined
+
+When more than one option is selected within the same filter, those options are combined using **OR**. When selections are made in different filters, the filters are combined using **AND**.
+
+For example, if the selected options are Colour = Green, Material = Linen or Polycotton, and Size = Medium, the resulting condition is:
+
+```text
+Colour = Green
+AND (Material = Linen OR Material = Polycotton)
+AND Size = Medium
+```
+
+An article must therefore match the selected Colour and Size, and it must match at least one of the selected Material options. Selecting multiple options broadens the matches within that filter, while adding another filter narrows the results.
+
 ## Filter display
 
 The checkbox options within each custom-field filter are displayed horizontally and wrap onto additional lines when needed. This keeps each filter group compact while remaining responsive on smaller screens.
