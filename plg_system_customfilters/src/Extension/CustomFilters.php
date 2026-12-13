@@ -8,17 +8,17 @@
  * @license     GNU General Public License version 2 or later
  */
 
-namespace Teeman\Plugin\System\CustomFilters\Extension;
+namespace Teeman\\Plugin\\System\\CustomFilters\\Extension;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Event\Content\AfterTitleEvent;
-use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Router\Route;
-use Joomla\Event\SubscriberInterface;
-use Teeman\Plugin\System\CustomFilters\Factory\CustomFiltersMVCFactory;
+use Joomla\\CMS\\Event\\Content\\AfterTitleEvent;
+use Joomla\\CMS\\Factory;
+use Joomla\\CMS\\Language\\Text;
+use Joomla\\CMS\\Plugin\\CMSPlugin;
+use Joomla\\CMS\\Router\\Route;
+use Joomla\\Event\\SubscriberInterface;
+use Teeman\\Plugin\\System\\CustomFilters\\Factory\\CustomFiltersMVCFactory;
 
 /**
  * System plugin for database-backed custom-field filtering.
@@ -35,7 +35,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onAfterRoute'       => 'onAfterRoute',
+            'onAfterRoute'        => 'onAfterRoute',
             'onContentAfterTitle' => 'onContentAfterTitle',
         ];
     }
@@ -63,20 +63,18 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         $activeMenu = $app->getMenu()->getActive();
 
-        if (!$activeMenu || !$this->isConfiguredMenuItem((int) $activeMenu->id)) {
+        if (!$activeMenu || !$this->getConfiguredFieldsForMenuItem((int) $activeMenu->id)) {
             return;
         }
 
-        $menuParams = $activeMenu->getParams();
-
-        if ($menuParams->get('layout_type') !== 'blog') {
+        if ($activeMenu->getParams()->get('layout_type') !== 'blog') {
             return;
         }
 
         $component = $app->bootComponent('com_content');
-        $factory = new CustomFiltersMVCFactory('\\Joomla\\Component\\Content');
-        $factory->setDatabase(Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class));
-        $factory->setDispatcher(Factory::getContainer()->get(\Joomla\Event\DispatcherInterface::class));
+        $factory   = new CustomFiltersMVCFactory('\\\\Joomla\\\\Component\\\\Content');
+        $factory->setDatabase(Factory::getContainer()->get(\\Joomla\\Database\\DatabaseInterface::class));
+        $factory->setDispatcher(Factory::getContainer()->get(\\Joomla\\Event\\DispatcherInterface::class));
 
         $component->setMVCFactory($factory);
     }
@@ -102,17 +100,13 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         $activeMenu = $app->getMenu()->getActive();
 
-        if (!$activeMenu || !$this->isConfiguredMenuItem((int) $activeMenu->id)) {
+        if (!$activeMenu) {
             return;
         }
 
-        if ($activeMenu->getParams()->get('layout_type') !== 'blog') {
-            return;
-        }
+        $fields = $this->getConfiguredFieldsForMenuItem((int) $activeMenu->id);
 
-        $fields = $this->getConfiguredIds('field_ids');
-
-        if (!$fields) {
+        if (!$fields || $activeMenu->getParams()->get('layout_type') !== 'blog') {
             return;
         }
 
@@ -122,7 +116,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $db       = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $db       = Factory::getContainer()->get(\\Joomla\\Database\\DatabaseInterface::class);
         $selected = $app->getInput()->get('cf', [], 'array');
         $html     = '<form class="com-content-custom-filters" method="get" action="">';
         $html    .= '<input type="hidden" name="option" value="com_content">';
@@ -147,7 +141,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 continue;
             }
 
-            $fieldTitle = $field['title'];
+            $fieldTitle  = $field['title'];
             $fieldParams = json_decode($field['fieldparams'], true) ?: [];
             $optionLabels = [];
 
@@ -159,10 +153,11 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 $optionLabels[(string) $option['value']] = Text::_((string) $option['name']);
             }
 
-            $user        = $app->getIdentity();
-            $viewLevels  = array_map('intval', $user->getAuthorisedViewLevels());
-            $viewLevels  = $viewLevels ?: [1];
-            $now         = $db->quote(Factory::getDate()->toSql());
+            $user       = $app->getIdentity();
+            $viewLevels = array_map('intval', $user->getAuthorisedViewLevels());
+            $viewLevels = $viewLevels ?: [1];
+            $now        = $db->quote(Factory::getDate()->toSql());
+
             $valuesQuery = $db->createQuery()
                 ->select('DISTINCT ' . $db->quoteName('fv.value'))
                 ->from($db->quoteName('#__fields_values', 'fv'))
@@ -193,6 +188,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 array_map(static fn ($value): string => is_scalar($value) ? (string) $value : '', $current),
                 static fn (string $value): bool => $value !== ''
             ));
+
             $html .= '<fieldset class="col-sm-6 col-lg-3">';
             $html .= '<legend class="fs-6">' . htmlspecialchars($fieldTitle, ENT_QUOTES, 'UTF-8') . '</legend>';
             $html .= '<div class="d-flex flex-column gap-1">';
@@ -224,42 +220,61 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Check whether the active menu item is selected in the plugin parameters.
+     * Return the configured field IDs for a menu item.
      *
-     * @param   int  $menuItemId  Active menu item ID.
-     *
-     * @return bool
-     */
-    private function isConfiguredMenuItem(int $menuItemId): bool
-    {
-        return in_array($menuItemId, $this->getConfiguredIds('menu_items'), true);
-    }
-
-    /**
-     * Return a normalised list of integer IDs from a multiple-select parameter.
-     *
-     * @param   string  $parameter  Parameter name.
+     * @param   int  $menuItemId  Menu item ID.
      *
      * @return int[]
      */
-    private function getConfiguredIds(string $parameter): array
+    private function getConfiguredFieldsForMenuItem(int $menuItemId): array
     {
-        $value = $this->params->get($parameter, []);
+        $rules = $this->normaliseConfigValue($this->params->get('rules', []));
 
-        if (is_string($value)) {
-            $decoded = json_decode($value, true);
-
-            if (is_array($decoded)) {
-                $value = $decoded;
-            } else {
-                $value = explode(',', $value);
-            }
-        }
-
-        if (!is_array($value)) {
+        if (!is_array($rules)) {
             return [];
         }
 
-        return array_values(array_filter(array_map('intval', $value)));
+        foreach ($rules as $rule) {
+            if (!is_array($rule) || (int) ($rule['menuitem'] ?? 0) !== $menuItemId) {
+                continue;
+            }
+
+            $fields = $rule['fields'] ?? [];
+
+            if (is_string($fields)) {
+                $decoded = json_decode($fields, true);
+                $fields  = is_array($decoded) ? $decoded : explode(',', $fields);
+            }
+
+            if (!is_array($fields)) {
+                return [];
+            }
+
+            return array_values(array_filter(array_unique(array_map('intval', $fields))));
+        }
+
+        return [];
+    }
+
+    /**
+     * Convert nested Registry objects and arrays into a consistent array structure.
+     *
+     * @param   mixed  $value  Stored configuration value.
+     *
+     * @return mixed
+     */
+    private function normaliseConfigValue(mixed $value): mixed
+    {
+        if (is_object($value)) {
+            $value = get_object_vars($value);
+        }
+
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                $value[$key] = $this->normaliseConfigValue($item);
+            }
+        }
+
+        return $value;
     }
 }
