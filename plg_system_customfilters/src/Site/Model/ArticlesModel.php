@@ -99,7 +99,7 @@ final class ArticlesModel extends CoreArticlesModel
             $values    = is_string($rawValues) ? explode(',', $rawValues) : [];
 
             $values = array_values(array_unique(array_filter(
-                array_map('trim', $values),
+                $values,
                 static fn (string $value): bool => $value !== ''
             )));
 
