@@ -13,6 +13,7 @@
         <folder plugin="customfilters">services</folder>
         <folder>src</folder>
         <folder>language</folder>
+        <folder>forms</folder>
         <filename>changelog.xml</filename>
     </files>
     <languages>
@@ -21,24 +22,18 @@
     </languages>
     <config>
         <fields name="params">
-            <fieldset name="basic">
+            <fieldset name="rules" label="PLG_SYSTEM_CUSTOMFILTERS_FIELDSET_RULES">
                 <field
-                    name="menu_items"
-                    type="menuitem"
-                    label="PLG_SYSTEM_CUSTOMFILTERS_FIELD_MENU_ITEMS_LABEL"
-                    description="PLG_SYSTEM_CUSTOMFILTERS_FIELD_MENU_ITEMS_DESC"
+                    name="rules"
+                    type="subform"
+                    label="PLG_SYSTEM_CUSTOMFILTERS_RULES_LABEL"
+                    description="PLG_SYSTEM_CUSTOMFILTERS_RULES_DESC"
+                    formsource="plugins/system/customfilters/forms/rule.xml"
                     multiple="true"
-                    published="1"
-                />
-                <field
-                    name="field_ids"
-                    type="sql"
-                    label="PLG_SYSTEM_CUSTOMFILTERS_FIELD_FIELDS_LABEL"
-                    description="PLG_SYSTEM_CUSTOMFILTERS_FIELD_FIELDS_DESC"
-                    query="SELECT id, title FROM #__fields WHERE context = 'com_content.article' AND state = 1 ORDER BY title"
-                    key_field="id"
-                    value_field="title"
-                    multiple="true"
+                    layout="joomla.form.field.subform.repeatable"
+                    min="1"
+                    max="100"
+                    buttons="add,remove,move"
                 />
             </fieldset>
         </fields>
