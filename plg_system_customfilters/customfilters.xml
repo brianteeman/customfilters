@@ -13,7 +13,7 @@
         <folder plugin="customfilters">services</folder>
         <folder>src</folder>
         <folder>language</folder>
-        <folder>forms</folder>
+        <folder>forms</folder>\n        <folder>tmpl</folder>
         <filename>changelog.xml</filename>
     </files>
     <languages>
