@@ -95,17 +95,11 @@ final class ArticlesModel extends CoreArticlesModel
                 continue;
             }
 
-            $values = $input->get($fieldName, [], 'array');
-
-            if (!is_array($values)) {
-                $values = [$values];
-            }
+            $rawValues = $input->get($fieldName, '', 'string');
+            $values    = is_string($rawValues) ? explode(',', $rawValues) : [];
 
             $values = array_values(array_unique(array_filter(
-                array_map(
-                    static fn ($value): string => is_scalar($value) ? (string) $value : '',
-                    $values
-                ),
+                array_map('trim', $values),
                 static fn (string $value): bool => $value !== ''
             )));
 
@@ -192,10 +186,11 @@ final class ArticlesModel extends CoreArticlesModel
                 continue;
             }
 
-            $values = $input->get($fieldName, [], 'array');
+            $rawValues = $input->get($fieldName, '', 'string');
+            $values    = is_string($rawValues) ? array_values(array_filter(explode(',', $rawValues), static fn ($value) => $value !== '')) : [];
 
-            if (is_array($values) && $values) {
-                $pagination->setAdditionalUrlParam($fieldName, $values);
+            if ($values) {
+                $pagination->setAdditionalUrlParam($fieldName, implode(',', $values));
             }
         }
 
