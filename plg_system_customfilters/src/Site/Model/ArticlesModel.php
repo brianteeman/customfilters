@@ -74,18 +74,12 @@ final class ArticlesModel extends CoreArticlesModel
             return $query;
         }
 
-        $requestedFilters = $input->get('cf', [], 'array');
-
-        if (!is_array($requestedFilters)) {
-            return $query;
-        }
-
         $viewLevels = array_map('intval', Factory::getApplication()->getIdentity()->getAuthorisedViewLevels());
         $viewLevels = $viewLevels ?: [1];
 
         foreach ($fieldIds as $fieldId) {
             $fieldQuery = $db->createQuery()
-                ->select('1')
+                ->select($db->quoteName('alias'))
                 ->from($db->quoteName('#__fields'))
                 ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
                 ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
@@ -95,11 +89,13 @@ final class ArticlesModel extends CoreArticlesModel
 
             $db->setQuery($fieldQuery);
 
-            if (!$db->loadResult()) {
+            $fieldAlias = (string) $db->loadResult();
+
+            if ($fieldAlias === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldAlias)) {
                 continue;
             }
 
-            $values = $requestedFilters[$fieldId] ?? [];
+            $values = $input->get($fieldAlias, [], 'array');
 
             if (!is_array($values)) {
                 $values = [$values];
@@ -107,7 +103,7 @@ final class ArticlesModel extends CoreArticlesModel
 
             $values = array_values(array_unique(array_filter(
                 array_map(
-                    static fn ($value): string => is_scalar($value) ? trim((string) $value) : '',
+                    static fn ($value): string => is_scalar($value) ? (string) $value : '',
                     $values
                 ),
                 static fn (string $value): bool => $value !== ''
@@ -140,10 +136,67 @@ final class ArticlesModel extends CoreArticlesModel
     public function getPagination()
     {
         $pagination = parent::getPagination();
-        $filters    = Factory::getApplication()->getInput()->get('cf', [], 'array');
+        $app        = Factory::getApplication();
+        $input      = $app->getInput();
+        $plugin     = PluginHelper::getPlugin('system', 'customfilters');
 
-        if (is_array($filters)) {
-            $pagination->setAdditionalUrlParam('cf', $filters);
+        if (!$plugin) {
+            return $pagination;
+        }
+
+        $params = new Registry($plugin->params);
+        $itemId = $input->getInt('Itemid');
+        $rules  = $this->normaliseConfigValue($params->get('rules', []));
+
+        if (!$itemId || !is_array($rules)) {
+            return $pagination;
+        }
+
+        $fieldIds = [];
+
+        foreach ($rules as $rule) {
+            if (is_array($rule) && (int) ($rule['menuitem'] ?? 0) === $itemId) {
+                $fieldIds = $rule['fields'] ?? [];
+
+                if (is_string($fieldIds)) {
+                    $decoded  = json_decode($fieldIds, true);
+                    $fieldIds = is_array($decoded) ? $decoded : explode(',', $fieldIds);
+                }
+
+                break;
+            }
+        }
+
+        if (!is_array($fieldIds)) {
+            return $pagination;
+        }
+
+        $db         = $this->getDatabase();
+        $viewLevels = array_map('intval', $app->getIdentity()->getAuthorisedViewLevels());
+        $viewLevels = $viewLevels ?: [1];
+
+        foreach (array_unique(array_map('intval', $fieldIds)) as $fieldId) {
+            $fieldQuery = $db->createQuery()
+                ->select($db->quoteName('alias'))
+                ->from($db->quoteName('#__fields'))
+                ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
+                ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
+                ->where($db->quoteName('state') . ' = 1')
+                ->where($db->quoteName('type') . ' IN (' . $db->quote('list') . ', ' . $db->quote('checkboxes') . ')')
+                ->where($db->quoteName('access') . ' IN (' . implode(',', $viewLevels) . ')');
+
+            $db->setQuery($fieldQuery);
+            $fieldAlias = (string) $db->loadResult();
+
+            if ($fieldAlias === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldAlias)) {
+                continue;
+            }
+
+            $values = $input->get($fieldAlias, [], 'array');
+
+            if (is_array($values) && $values) {
+                $pagination->setAdditionalUrlParam($fieldAlias, $values);
+            }
         }
 
         return $pagination;
