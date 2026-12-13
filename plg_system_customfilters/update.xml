@@ -6,7 +6,7 @@
         <element>customfilters</element>
         <type>plugin</type>
         <folder>system</folder>
-        <version>0.1.0</version>
+        <version>1.0.0</version>
         <client>site</client>
         <infourl title="Fields as Filters">https://github.com/brianteeman/customfilters</infour>
         <downloads>

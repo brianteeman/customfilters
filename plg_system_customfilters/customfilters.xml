@@ -7,7 +7,7 @@
     <creationDate>December 2026</creationDate>
     <copyright>(C) 2026 Brian Teeman</copyright>
     <license>GNU General Public License version 2 or later</license>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <changelogurl>https://raw.githubusercontent.com/brianteeman/customfilters/main/plg_system_customfilters/changelog.xml</changelogurl>
     <description>PLG_SYSTEM_CUSTOMFILTERS_XML_DESCRIPTION</description>
     <namespace path="src">Teeman\Plugin\System\CustomFilters</namespace>
