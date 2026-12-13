@@ -140,12 +140,20 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 continue;
             }
 
+            $user        = $app->getIdentity();
+            $viewLevels  = array_map('intval', $user->getAuthorisedViewLevels());
+            $now         = $db->quote(Factory::getDate()->toSql());
             $valuesQuery = $db->createQuery()
-                ->select('DISTINCT ' . $db->quoteName('value'))
-                ->from($db->quoteName('#__fields_values'))
-                ->where($db->quoteName('field_id') . ' = ' . (int) $fieldId)
-                ->where($db->quoteName('value') . ' <> ' . $db->quote(''))
-                ->order($db->quoteName('value') . ' ASC');
+                ->select('DISTINCT ' . $db->quoteName('fv.value'))
+                ->from($db->quoteName('#__fields_values', 'fv'))
+                ->join('INNER', $db->quoteName('#__content', 'a'), $db->quoteName('a.id') . ' = ' . $db->quoteName('fv.item_id'))
+                ->where($db->quoteName('fv.field_id') . ' = ' . (int) $fieldId)
+                ->where($db->quoteName('fv.value') . ' <> ' . $db->quote(''))
+                ->where($db->quoteName('a.state') . ' = 1')
+                ->where($db->quoteName('a.access') . ' IN (' . implode(',', $viewLevels) . ')')
+                ->where('(' . $db->quoteName('a.publish_up') . ' IS NULL OR ' . $db->quoteName('a.publish_up') . ' <= ' . $now . ')')
+                ->where('(' . $db->quoteName('a.publish_down') . ' IS NULL OR ' . $db->quoteName('a.publish_down') . ' >= ' . $now . ')')
+                ->order($db->quoteName('fv.value') . ' ASC');
 
             $db->setQuery($valuesQuery);
             $values = $db->loadColumn();
