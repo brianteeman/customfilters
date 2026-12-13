@@ -1,6 +1,6 @@
-# Custom Filters
+# Fields as Filters
 
-A Joomla system plugin to add database-backed custom-field filters to selected Joomla Category Blog menu items.
+A Joomla system plugin that turns selected Joomla article custom fields into database-backed filters for Category Blog and Category List menu items.
 
 The goal is to retain Joomla's standard `com_content` category blog, article layouts and pagination while applying custom-field constraints in the database query, before pagination is calculated.
 
