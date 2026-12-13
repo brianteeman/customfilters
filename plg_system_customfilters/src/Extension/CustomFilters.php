@@ -49,10 +49,6 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        if (!headers_sent()) {
-            header('X-Custom-Filters-Plugin: active');
-        }
-
         if ($app->getInput()->getCmd('option') !== 'com_content') {
             return;
         }
@@ -68,8 +64,5 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         $component->setMVCFactory($factory);
 
-        if (!headers_sent()) {
-            header('X-Custom-Filters-Factory: replaced');
-        }
     }
 }
