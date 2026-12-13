@@ -116,15 +116,9 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $db       = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $db       = Factory::getContainer()->get(\\Joomla\\Database\\DatabaseInterface::class);
         $selected = $app->getInput()->get('cf', [], 'array');
-        $html     = '<form class="com-content-custom-filters" method="get" action="">';
-        $html    .= '<input type="hidden" name="option" value="com_content">';
-        $html    .= '<input type="hidden" name="view" value="category">';
-        $html    .= '<input type="hidden" name="layout" value="blog">';
-        $html    .= '<input type="hidden" name="id" value="' . (int) $app->getInput()->getInt('id') . '">';
-        $html    .= '<input type="hidden" name="Itemid" value="' . (int) $activeMenu->id . '">';
-        $html    .= '<div class="row g-3 align-items-end">';
+        $filters  = [];
 
         foreach ($fields as $fieldId) {
             $fieldQuery = $db->createQuery()
@@ -141,7 +135,6 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 continue;
             }
 
-            $fieldTitle  = $field['title'];
             $fieldParams = json_decode($field['fieldparams'], true) ?: [];
             $optionLabels = [];
 
@@ -189,32 +182,42 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 static fn (string $value): bool => $value !== ''
             ));
 
-            $html .= '<fieldset class="col-sm-6 col-lg-3">';
-            $html .= '<legend class="fs-6">' . htmlspecialchars($fieldTitle, ENT_QUOTES, 'UTF-8') . '</legend>';
-            $html .= '<div class="d-flex flex-column gap-1">';
+            $options = [];
 
             foreach ($values as $index => $value) {
-                $value        = (string) $value;
-                $label        = $optionLabels[$value] ?? $value;
-                $isSelected   = in_array($value, $current, true);
-                $controlId    = 'custom-filter-' . $fieldId . '-' . $index;
-                $escapedValue = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-                $escapedLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+                $value = (string) $value;
 
-                $html .= '<div class="form-check">';
-                $html .= '<input class="form-check-input" type="checkbox" id="' . $controlId . '" name="cf[' . $fieldId . '][]" value="' . $escapedValue . '"' . ($isSelected ? ' checked' : '') . '>';
-                $html .= '<label class="form-check-label" for="' . $controlId . '">' . $escapedLabel . '</label>';
-                $html .= '</div>';
+                $options[] = [
+                    'id'       => 'custom-filter-' . $fieldId . '-' . $index,
+                    'value'    => $value,
+                    'label'    => $optionLabels[$value] ?? $value,
+                    'selected' => in_array($value, $current, true),
+                ];
             }
 
-            $html .= '</div></fieldset>';
+            $filters[] = [
+                'id'      => (int) $fieldId,
+                'title'   => $field['title'],
+                'options' => $options,
+            ];
         }
 
-        $html .= '<div class="col-auto d-flex gap-2">';
-        $html .= '<button type="submit" class="btn btn-primary">' . Text::_('PLG_SYSTEM_CUSTOMFILTERS_APPLY') . '</button>';
-        $clearUrl = Route::_('index.php?option=com_content&view=category&layout=blog&id=' . (int) $app->getInput()->getInt('id') . '&Itemid=' . (int) $activeMenu->id);
-        $html .= '<a class="btn btn-outline-secondary" href="' . htmlspecialchars($clearUrl, ENT_QUOTES, 'UTF-8') . '">' . Text::_('PLG_SYSTEM_CUSTOMFILTERS_CLEAR') . '</a>';
-        $html .= '</div></div></form>';
+        if (!$filters) {
+            return;
+        }
+
+        $displayData = [
+            'filters'   => $filters,
+            'action'    => '',
+            'categoryId' => (int) $app->getInput()->getInt('id'),
+            'menuItemId' => (int) $activeMenu->id,
+            'clearUrl'  => Route::_('index.php?option=com_content&view=category&layout=blog&id='
+                . (int) $app->getInput()->getInt('id') . '&Itemid=' . (int) $activeMenu->id),
+        ];
+
+        ob_start();
+        include PluginHelper::getLayoutPath('system', 'customfilters', 'default');
+        $html = ob_get_clean();
 
         $event->addResult($html);
     }
