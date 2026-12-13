@@ -140,6 +140,13 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 continue;
             }
 
+            $user       = $app->getIdentity();
+            $viewLevels = array_map('intval', $user->getAuthorisedViewLevels());
+
+            if (!in_array((int) $field['access'], $viewLevels, true)) {
+                continue;
+            }
+
             $fieldParams = json_decode($field['fieldparams'], true) ?: [];
             $optionLabels = [];
 
@@ -151,10 +158,9 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 $optionLabels[(string) $option['value']] = Text::_((string) $option['name']);
             }
 
-            $user       = $app->getIdentity();
-            $viewLevels = array_map('intval', $user->getAuthorisedViewLevels());
             $viewLevels = $viewLevels ?: [1];
             $now        = $db->quote(Factory::getDate()->toSql());
+            $menuLanguage = (string) ($activeMenu->language ?? '*');
 
             $valuesQuery = $db->createQuery()
                 ->select('DISTINCT ' . $db->quoteName('fv.value'))
@@ -165,6 +171,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 ->where($db->quoteName('fv.value') . ' <> ' . $db->quote(''))
                 ->where($db->quoteName('a.state') . ' = 1')
                 ->where($db->quoteName('a.access') . ' IN (' . implode(',', $viewLevels) . ')')
+                ->where($menuLanguage === '*' ? '1 = 1' : $db->quoteName('a.language') . ' IN (' . $db->quote($menuLanguage) . ', ' . $db->quote('*') . ')')
                 ->where('(' . $db->quoteName('a.publish_up') . ' IS NULL OR ' . $db->quoteName('a.publish_up') . ' <= ' . $now . ')')
                 ->where('(' . $db->quoteName('a.publish_down') . ' IS NULL OR ' . $db->quoteName('a.publish_down') . ' >= ' . $now . ')')
                 ->order($db->quoteName('fv.value') . ' ASC');
