@@ -15,12 +15,7 @@ use Joomla\CMS\Language\Text;
 $filters = $displayData['filters'] ?? [];
 ?>
 
-<form class="com-content-custom-filters" method="get" action="<?php echo htmlspecialchars($displayData['action'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-    <input type="hidden" name="option" value="com_content">
-    <input type="hidden" name="view" value="category">
-    <input type="hidden" name="layout" value="blog">
-    <input type="hidden" name="id" value="<?php echo (int) ($displayData['categoryId'] ?? 0); ?>">
-    <input type="hidden" name="Itemid" value="<?php echo (int) ($displayData['menuItemId'] ?? 0); ?>">
+<form class="com-content-custom-filters" method="get" action="<?php echo htmlspecialchars($displayData['action'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo Text::_('PLG_SYSTEM_CUSTOMFILTERS_FORM_LABEL'); ?>">
 
     <div class="row g-3 align-items-end">
         <?php foreach ($filters as $filter) : ?>
@@ -53,4 +48,10 @@ $filters = $displayData['filters'] ?? [];
             </a>
         </div>
     </div>
+
+    <input type="hidden" name="option" value="com_content">
+    <input type="hidden" name="view" value="category">
+    <input type="hidden" name="layout" value="blog">
+    <input type="hidden" name="id" value="<?php echo (int) ($displayData['categoryId'] ?? 0); ?>">
+    <input type="hidden" name="Itemid" value="<?php echo (int) ($displayData['menuItemId'] ?? 0); ?>">
 </form>
