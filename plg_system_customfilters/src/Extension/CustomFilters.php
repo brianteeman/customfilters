@@ -12,8 +12,11 @@ namespace Teeman\Plugin\System\CustomFilters\Extension;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Event\Content\AfterTitleEvent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Event\SubscriberInterface;
 use Teeman\Plugin\System\CustomFilters\Factory\CustomFiltersMVCFactory;
 
@@ -32,7 +35,8 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onAfterRoute' => 'onAfterRoute',
+            'onAfterRoute'       => 'onAfterRoute',
+            'onContentAfterTitle' => 'onContentAfterTitle',
         ];
     }
 
@@ -75,6 +79,110 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
         $factory->setDispatcher(Factory::getContainer()->get(\Joomla\Event\DispatcherInterface::class));
 
         $component->setMVCFactory($factory);
+    }
+
+    /**
+     * Add the filter controls after the Category Blog title.
+     *
+     * @param   AfterTitleEvent  $event  Content event.
+     *
+     * @return void
+     */
+    public function onContentAfterTitle(AfterTitleEvent $event): void
+    {
+        if ($event->getArgument('context') !== 'com_content.categories') {
+            return;
+        }
+
+        $app = $this->getApplication();
+
+        if (!$app->isClient('site')) {
+            return;
+        }
+
+        $activeMenu = $app->getMenu()->getActive();
+
+        if (!$activeMenu || !$this->isConfiguredMenuItem((int) $activeMenu->id)) {
+            return;
+        }
+
+        if ($activeMenu->getParams()->get('layout_type') !== 'blog') {
+            return;
+        }
+
+        $fields = $this->getConfiguredIds('field_ids');
+
+        if (!$fields) {
+            return;
+        }
+
+        $db       = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $selected = $app->getInput()->get('cf', [], 'array');
+        $html     = '<form class="com-content-custom-filters" method="get" action="">';
+        $html    .= '<input type="hidden" name="option" value="com_content">';
+        $html    .= '<input type="hidden" name="view" value="category">';
+        $html    .= '<input type="hidden" name="layout" value="blog">';
+        $html    .= '<input type="hidden" name="id" value="' . (int) $app->getInput()->getInt('id') . '">';
+        $html    .= '<input type="hidden" name="Itemid" value="' . (int) $activeMenu->id . '">';
+        $html    .= '<div class="row g-3 align-items-end">';
+
+        foreach ($fields as $fieldId) {
+            $fieldQuery = $db->createQuery()
+                ->select($db->quoteName('title'))
+                ->from($db->quoteName('#__fields'))
+                ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
+                ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
+                ->where($db->quoteName('state') . ' = 1');
+
+            $db->setQuery($fieldQuery);
+            $fieldTitle = $db->loadResult();
+
+            if (!$fieldTitle) {
+                continue;
+            }
+
+            $valuesQuery = $db->createQuery()
+                ->select('DISTINCT ' . $db->quoteName('value'))
+                ->from($db->quoteName('#__fields_values'))
+                ->where($db->quoteName('field_id') . ' = ' . (int) $fieldId)
+                ->where($db->quoteName('value') . ' <> ' . $db->quote(''))
+                ->order($db->quoteName('value') . ' ASC');
+
+            $db->setQuery($valuesQuery);
+            $values = $db->loadColumn();
+
+            if (!$values) {
+                continue;
+            }
+
+            $current = $selected[$fieldId] ?? [];
+
+            if (!is_array($current)) {
+                $current = [$current];
+            }
+
+            $current = array_map('strval', $current);
+            $controlId = 'custom-filter-' . $fieldId;
+
+            $html .= '<div class="col-sm-6 col-lg-3">';
+            $html .= '<label class="form-label" for="' . $controlId . '">' . htmlspecialchars($fieldTitle, ENT_QUOTES, 'UTF-8') . '</label>';
+            $html .= '<select class="form-select" id="' . $controlId . '" name="cf[' . $fieldId . '][]" multiple size="4">';
+
+            foreach ($values as $value) {
+                $value = (string) $value;
+                $isSelected = in_array($value, $current, true);
+                $html .= '<option value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"' . ($isSelected ? ' selected' : '') . '>';
+                $html .= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '</option>';
+            }
+
+            $html .= '</select></div>';
+        }
+
+        $html .= '<div class="col-auto">';
+        $html .= '<button type="submit" class="btn btn-primary">' . Text::_('PLG_SYSTEM_CUSTOMFILTERS_APPLY') . '</button>';
+        $html .= '</div></div></form>';
+
+        $event->addResult($html);
     }
 
     /**
