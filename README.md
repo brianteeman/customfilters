@@ -4,12 +4,6 @@ A Joomla system plugin that turns selected Joomla article custom fields into dat
 
 The plugin keeps Joomla's standard `com_content` category layouts and pagination while applying custom-field constraints in the database query, before pagination is calculated.
 
-## Development status
-
-The initial feature set is implemented. It supports List and Checkboxes article custom fields, Category Blog and Category List menu items, URL-based filter preselection, and template overrides.
-
-It is still under active development and needs wider testing on different Joomla installations, particularly multilingual sites and sites using restricted custom-field access levels. It should not yet be considered a production release.
-
 ## Requirements and supported fields
 
 - Joomla 6.x (initial development target: Joomla 6.2)
@@ -68,6 +62,26 @@ This example selects the displayed options Green and Red for Colour, Linen for M
 ## Repository structure
 
 The installable plugin lives in `plg_system_customfilters`. The repository also contains packaging and release workflows, documentation and the update manifest.
+
+## Making a release
+
+Releases are built and published automatically by GitHub Actions when a version tag is pushed. The release workflow creates the installable `plg_system_customfilters.zip` from the contents of `plg_system_customfilters/` and attaches it to a GitHub Release. Joomla's update manifest points to the ZIP attached to the latest release.
+
+To publish a release:
+
+1. Update the version number in `plg_system_customfilters/customfilters.xml`, `plg_system_customfilters/update.xml` and `plg_system_customfilters/changelog.xml`. Make sure the version numbers match.
+2. Add a new `<changelog>` entry at the top of `plg_system_customfilters/changelog.xml`, including the release date, a short description and the changes in that release. Keep previous entries so the file remains a history of releases.
+3. Commit and push those changes to `main`.
+4. Create and push a tag matching the version, prefixed with `v`. For example, for version `1.0.0-alpha`:
+
+   ```bash
+   git tag v1.0.0-alpha
+   git push origin v1.0.0-alpha
+   ```
+
+5. Check the **Actions** tab on GitHub to confirm that the release workflow completed. The workflow creates the GitHub Release and uploads `plg_system_customfilters.zip`.
+
+Do not create the GitHub Release or upload the ZIP manually; pushing the version tag triggers the release workflow.
 
 ## Development
 
