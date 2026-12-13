@@ -116,6 +116,12 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        $categoryId = (int) ($activeMenu->query['id'] ?? 0);
+
+        if ($categoryId < 1) {
+            return;
+        }
+
         $db       = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
         $selected = $app->getInput()->get('cf', [], 'array');
         $html     = '<form class="com-content-custom-filters" method="get" action="">';
@@ -162,6 +168,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 ->from($db->quoteName('#__fields_values', 'fv'))
                 ->join('INNER', $db->quoteName('#__content', 'a'), $db->quoteName('a.id') . ' = ' . $db->quoteName('fv.item_id'))
                 ->where($db->quoteName('fv.field_id') . ' = ' . (int) $fieldId)
+                ->where($db->quoteName('a.catid') . ' = ' . $categoryId)
                 ->where($db->quoteName('fv.value') . ' <> ' . $db->quote(''))
                 ->where($db->quoteName('a.state') . ' = 1')
                 ->where($db->quoteName('a.access') . ' IN (' . implode(',', $viewLevels) . ')')
