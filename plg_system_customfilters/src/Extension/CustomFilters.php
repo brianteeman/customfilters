@@ -122,7 +122,6 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
         }
 
         $db       = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-        $selected = [];
         $filters  = [];
 
         foreach ($fields as $fieldId) {
