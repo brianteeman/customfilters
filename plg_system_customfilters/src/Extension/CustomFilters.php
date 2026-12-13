@@ -220,7 +220,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         $displayData = [
             'filters'   => $filters,
-            'action'    => '',
+            'action'    => Route::_('index.php?Itemid=' . (int) $activeMenu->id),
             'categoryId' => (int) $app->getInput()->getInt('id'),
             'menuItemId' => (int) $activeMenu->id,
             'layout'     => $layout === 'blog' ? 'blog' : '',
