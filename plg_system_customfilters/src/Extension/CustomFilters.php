@@ -12,15 +12,13 @@ namespace Teeman\Plugin\System\CustomFilters\Extension;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
+use Teeman\Plugin\System\CustomFilters\Factory\CustomFiltersMVCFactory;
 
 /**
  * System plugin for database-backed custom-field filtering.
- *
- * The initial implementation deliberately does not alter Joomla's model factory.
- * That interception strategy must first be proven in a local Joomla 6.2 test
- * installation before query filtering is implemented.
  */
 final class CustomFilters extends CMSPlugin implements SubscriberInterface
 {
@@ -39,14 +37,34 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Initial lifecycle hook used by the proof-of-concept investigation.
+     * Replace the com_content MVC factory for the current frontend request.
      *
-     * No container or component service is modified at this stage.
+     * The component is booted here so its original factory is available. The
+     * replacement factory changes only resolution of the Site Articles model.
      *
      * @return void
      */
     public function onAfterInitialise(): void
     {
-        // Intentionally empty until the MVC factory interception is verified.
+        $app = $this->getApplication();
+
+        if (!$app->isClient('site') || $app->getInput()->getCmd('option') !== 'com_content') {
+            return;
+        }
+
+        $view = $app->getInput()->getCmd('view');
+
+        if ($view !== 'category') {
+            return;
+        }
+
+        $component = $app->bootComponent('com_content');
+        $originalFactory = $component->getMVCFactory();
+
+        $factory = new CustomFiltersMVCFactory('\\Joomla\\Component\\Content');
+        $factory->setDatabase(Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class));
+        $factory->setDispatcher(Factory::getContainer()->get(\Joomla\Event\DispatcherInterface::class));
+
+        $component->setMVCFactory($factory);
     }
 }
