@@ -68,7 +68,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $layout = $activeMenu->getParams()->get('layout_type', 'blog');
+        $layout = $activeMenu->getParams()->get('layout_type') ?: 'list';
 
         if (!in_array($layout, ['blog', 'list'], true)) {
             return;
@@ -109,7 +109,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         $fields = $this->getConfiguredFieldsForMenuItem((int) $activeMenu->id);
 
-        $layout = $activeMenu->getParams()->get('layout_type', 'blog');
+        $layout = $activeMenu->getParams()->get('layout_type') ?: 'list';
 
         if (!$fields || !in_array($layout, ['blog', 'list'], true)) {
             return;
@@ -216,9 +216,10 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             'action'    => '',
             'categoryId' => (int) $app->getInput()->getInt('id'),
             'menuItemId' => (int) $activeMenu->id,
-            'layout'     => $layout,
-            'clearUrl'   => Route::_('index.php?option=com_content&view=category&layout='
-                . $layout . '&id=' . (int) $app->getInput()->getInt('id') . '&Itemid=' . (int) $activeMenu->id),
+            'layout'     => $layout === 'blog' ? 'blog' : '',
+            'clearUrl'   => Route::_('index.php?option=com_content&view=category'
+                . ($layout === 'blog' ? '&layout=blog' : '')
+                . '&id=' . (int) $app->getInput()->getInt('id') . '&Itemid=' . (int) $activeMenu->id),
         ];
 
         ob_start();
