@@ -182,16 +182,8 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 continue;
             }
 
-            $current = $app->getInput()->get($field['name'], [], 'array');
-
-            if (!is_array($current)) {
-                $current = [$current];
-            }
-
-            $current = array_values(array_filter(
-                array_map(static fn ($value): string => is_scalar($value) ? (string) $value : '', $current),
-                static fn (string $value): bool => $value !== ''
-            ));
+            $rawCurrent = $app->getInput()->get($field['name'], '', 'string');
+            $current    = is_string($rawCurrent) ? array_values(array_filter(explode(',', $rawCurrent), static fn ($value) => $value !== '')) : [];
 
             $options = [];
 
