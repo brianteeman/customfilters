@@ -12,7 +12,9 @@ namespace Teeman\Plugin\System\CustomFilters\Site\Model;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Component\Content\Site\Model\ArticlesModel as CoreArticlesModel;
 use Joomla\Registry\Registry;
@@ -89,17 +91,31 @@ final class ArticlesModel extends CoreArticlesModel
 
             $db->setQuery($fieldQuery);
 
-            $fieldName = (string) $db->loadResult();
+            $field = $db->loadAssoc();
 
-            if ($fieldName === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldName)) {
+            if (!$field || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $field['name'])) {
                 continue;
             }
 
-            $rawValues = $input->get($fieldName, '', 'string');
-            $values    = is_string($rawValues) ? explode(',', $rawValues) : [];
+            $rawValues = $input->get($field['name'], '', 'string');
+            $tokens    = is_string($rawValues) ? explode(',', $rawValues) : [];
+            $options   = json_decode($field['fieldparams'], true)['options'] ?? [];
+            $valueMap  = [];
+
+            foreach ($options as $option) {
+                if (!is_array($option) || !isset($option['value'], $option['name'])) {
+                    continue;
+                }
+
+                $token = ApplicationHelper::stringURLSafe(Text::_((string) $option['name']));
+
+                if ($token !== '') {
+                    $valueMap[$token] = (string) $option['value'];
+                }
+            }
 
             $values = array_values(array_unique(array_filter(
-                $values,
+                array_map(static fn ($token) => $valueMap[$token] ?? '', $tokens),
                 static fn (string $value): bool => $value !== ''
             )));
 
