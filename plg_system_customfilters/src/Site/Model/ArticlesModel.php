@@ -8,14 +8,14 @@
  * @license     GNU General Public License version 2 or later
  */
 
-namespace Teeman\Plugin\System\CustomFilters\Site\Model;
+namespace Teeman\\Plugin\\System\\CustomFilters\\Site\\Model;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
-use Joomla\CMS\Plugin\PluginHelper;
-use Joomla\Component\Content\Site\Model\ArticlesModel as CoreArticlesModel;
-use Joomla\Registry\Registry;
+use Joomla\\CMS\\Factory;
+use Joomla\\CMS\\Plugin\\PluginHelper;
+use Joomla\\Component\\Content\\Site\\Model\\ArticlesModel as CoreArticlesModel;
+use Joomla\\Registry\\Registry;
 
 /**
  * Applies configured custom-field filters to Joomla article queries.
@@ -23,7 +23,7 @@ use Joomla\Registry\Registry;
 final class ArticlesModel extends CoreArticlesModel
 {
     /**
-     * Build the article query, including any active custom-field filters.
+     * Build the article query, including active custom-field filters.
      *
      * @return mixed
      */
@@ -38,14 +38,43 @@ final class ArticlesModel extends CoreArticlesModel
             return $query;
         }
 
-        $params  = new Registry($plugin->params);
-        $fieldIds = $this->normaliseIds($params->get('field_ids', []));
+        $params = new Registry($plugin->params);
+        $input  = Factory::getApplication()->getInput();
+        $itemId = $input->getInt('Itemid');
+        $rules  = $this->normaliseConfigValue($params->get('rules', []));
+
+        if (!$itemId || !is_array($rules)) {
+            return $query;
+        }
+
+        $fieldIds = [];
+
+        foreach ($rules as $rule) {
+            if (!is_array($rule) || (int) ($rule['menuitem'] ?? 0) !== $itemId) {
+                continue;
+            }
+
+            $fieldIds = $rule['fields'] ?? [];
+
+            if (is_string($fieldIds)) {
+                $decoded  = json_decode($fieldIds, true);
+                $fieldIds = is_array($decoded) ? $decoded : explode(',', $fieldIds);
+            }
+
+            break;
+        }
+
+        if (!is_array($fieldIds)) {
+            return $query;
+        }
+
+        $fieldIds = array_values(array_filter(array_unique(array_map('intval', $fieldIds))));
 
         if (!$fieldIds) {
             return $query;
         }
 
-        $requestedFilters = Factory::getApplication()->getInput()->get('cf', [], 'array');
+        $requestedFilters = $input->get('cf', [], 'array');
 
         if (!is_array($requestedFilters)) {
             return $query;
@@ -86,10 +115,7 @@ final class ArticlesModel extends CoreArticlesModel
     }
 
     /**
-     * Add the active custom-field filters to Joomla's pagination URLs.
-     *
-     * Joomla only carries a defined set of request variables into pagination
-     * links by default. The custom "cf" parameter must be added explicitly.
+     * Add active custom-field filters to Joomla's pagination URLs.
      *
      * @return \\Joomla\\CMS\\Pagination\\Pagination
      */
@@ -106,23 +132,24 @@ final class ArticlesModel extends CoreArticlesModel
     }
 
     /**
-     * Normalise a Joomla multiple-select parameter into integer IDs.
+     * Convert nested Registry objects and arrays into a consistent array structure.
      *
-     * @param   mixed  $value  Stored parameter value.
+     * @param   mixed  $value  Stored configuration value.
      *
-     * @return int[]
+     * @return mixed
      */
-    private function normaliseIds($value): array
+    private function normaliseConfigValue(mixed $value): mixed
     {
-        if (is_string($value)) {
-            $decoded = json_decode($value, true);
-            $value   = is_array($decoded) ? $decoded : explode(',', $value);
+        if (is_object($value)) {
+            $value = get_object_vars($value);
         }
 
-        if (!is_array($value)) {
-            return [];
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                $value[$key] = $this->normaliseConfigValue($item);
+            }
         }
 
-        return array_values(array_filter(array_map('intval', $value)));
+        return $value;
     }
 }
