@@ -121,7 +121,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $db       = Factory::getContainer()->get(\\Joomla\\Database\\DatabaseInterface::class);
+        $db       = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
         $selected = $app->getInput()->get('cf', [], 'array');
         $filters  = [];
 
