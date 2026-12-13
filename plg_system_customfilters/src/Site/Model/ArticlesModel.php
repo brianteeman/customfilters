@@ -79,7 +79,7 @@ final class ArticlesModel extends CoreArticlesModel
 
         foreach ($fieldIds as $fieldId) {
             $fieldQuery = $db->createQuery()
-                ->select($db->quoteName('alias'))
+                ->select($db->quoteName('name'))
                 ->from($db->quoteName('#__fields'))
                 ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
                 ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
@@ -89,7 +89,7 @@ final class ArticlesModel extends CoreArticlesModel
 
             $db->setQuery($fieldQuery);
 
-            $fieldAlias = (string) $db->loadResult();
+            $fieldName = (string) $db->loadResult();
 
             if ($fieldAlias === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldAlias)) {
                 continue;
