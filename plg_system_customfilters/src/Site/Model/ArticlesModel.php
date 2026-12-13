@@ -86,6 +86,26 @@ final class ArticlesModel extends CoreArticlesModel
     }
 
     /**
+     * Add the active custom-field filters to Joomla's pagination URLs.
+     *
+     * Joomla only carries a defined set of request variables into pagination
+     * links by default. The custom "cf" parameter must be added explicitly.
+     *
+     * @return \\Joomla\\CMS\\Pagination\\Pagination
+     */
+    public function getPagination()
+    {
+        $pagination = parent::getPagination();
+        $filters    = Factory::getApplication()->getInput()->get('cf', [], 'array');
+
+        if (is_array($filters)) {
+            $pagination->setAdditionalUrlParam('cf', $filters);
+        }
+
+        return $pagination;
+    }
+
+    /**
      * Normalise a Joomla multiple-select parameter into integer IDs.
      *
      * @param   mixed  $value  Stored parameter value.
