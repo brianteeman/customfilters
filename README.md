@@ -48,15 +48,15 @@ To change the presentation, create a template override at `templates/YOUR_TEMPLA
 
 ## Preselecting filters with a URL
 
-You can create a link that opens a configured category menu item with one or more custom-field filters already selected. Use the Joomla custom-field IDs in the `cf` query parameter, with each selected value supplied as a separate array parameter.
+You can create a link that opens a configured category menu item with one or more custom-field filters already selected. The query parameter name is the custom field's Joomla alias, and the parameter value is the exact stored field value.
 
-For example, assuming the Colour field has ID `13`, the Size field has ID `14`, the category ID is `2`, and the menu item ID is `123`:
+For example, if the custom field aliases are `colour` and `size`:
 
 ```text
-index.php?option=com_content&view=category&layout=blog&id=2&Itemid=123&cf[13][]=r&cf[13][]=g&cf[14][]=s
+index.php?Itemid=123&colour[0]=r&colour[1]=g&size[0]=big%20and%20tall
 ```
 
-This example preselects the values `r` and `g` for Colour and `s` for Size. Replace the example IDs and values with those used by your site. Multiple values for a field must be supplied as separate `cf[FIELD_ID][]` parameters; comma-separated values are not supported.
+This example preselects the values `r` and `g` for Colour and `big and tall` for Size. Multiple selected values are represented as indexed array parameters. Values are URL-encoded, so spaces and other special characters are preserved without changing the underlying stored values.
 
 ## Repository structure
 
