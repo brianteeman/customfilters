@@ -4,6 +4,9 @@ A Joomla system plugin that turns selected Joomla article custom fields into dat
 
 The plugin keeps Joomla's standard `com_content` category layouts and pagination while applying custom-field constraints in the database query, before pagination is calculated.
 
+> [!WARNING]
+> This plugin replaces the Joomla MVC model used by `com_content` for the supported category views. Other plugins that extend, override or otherwise modify the `com_content` MVC model may conflict with this plugin or may stop working while it is enabled. Test the plugin alongside any other extensions that modify `com_content` before using it on a live site.
+
 ## Requirements and supported fields
 
 - Joomla 6.x (initial development target: Joomla 6.2)
@@ -82,6 +85,8 @@ To publish a release:
 5. Check the **Actions** tab on GitHub to confirm that the release workflow completed. The workflow creates the GitHub Release and uploads `plg_system_customfilters.zip`.
 
 Do not create the GitHub Release or upload the ZIP manually; pushing the version tag triggers the release workflow.
+
+Before the final release, review whether the filter JavaScript should be moved into Joomla's Web Asset Manager rather than being included directly in the page template.
 
 ## Development
 
