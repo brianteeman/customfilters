@@ -20,6 +20,13 @@ Each configured rule targets one Category Blog or Category List menu item and se
 
 The plugin displays both supported field types as checkbox filters. Joomla's Checkboxes field type can store multiple values for an article.
 
+Choose the custom-field type according to how the information is used:
+
+- Use a **List** field when an article can have only one value for that field. For example, an article might have one Size: Small, Medium or Large.
+- Use a **Checkboxes** field when an article can have more than one value for that field. For example, an article might be made from both Cotton and Wool.
+
+Both field types are displayed as checkbox filters on the category page, but the underlying custom-field type determines whether an article can have one value or multiple values.
+
 ## How filter selections are combined
 
 When more than one option is selected within the same filter, those options are combined using **OR**. When selections are made in different filters, the filters are combined using **AND**.
