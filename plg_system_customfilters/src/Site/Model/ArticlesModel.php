@@ -17,9 +17,20 @@ use Joomla\Component\Content\Site\Model\ArticlesModel as CoreArticlesModel;
 /**
  * Extension point for applying custom-field filters to Joomla article queries.
  *
- * This class intentionally delegates all existing query construction to Joomla.
- * Query modifications will be added only after factory substitution is tested.
+ * The diagnostic message confirms that Joomla has instantiated this replacement
+ * model and reached its query builder. It can be removed after the factory test.
  */
 final class ArticlesModel extends CoreArticlesModel
 {
+    /**
+     * Confirm that the replacement model is building the article query.
+     *
+     * @return mixed
+     */
+    protected function getListQuery()
+    {
+        error_log('[Custom Filters] Replacement ArticlesModel::getListQuery() reached.');
+
+        return parent::getListQuery();
+    }
 }

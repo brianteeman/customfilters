@@ -37,10 +37,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Replace the com_content MVC factory for the current frontend request.
-     *
-     * The component is booted here so its original factory is available. The
-     * replacement factory changes only resolution of the Site Articles model.
+     * Replace the com_content MVC factory for the current frontend category request.
      *
      * @return void
      */
@@ -52,15 +49,11 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $view = $app->getInput()->getCmd('view');
-
-        if ($view !== 'category') {
+        if ($app->getInput()->getCmd('view') !== 'category') {
             return;
         }
 
         $component = $app->bootComponent('com_content');
-        $originalFactory = $component->getMVCFactory();
-
         $factory = new CustomFiltersMVCFactory('\\Joomla\\Component\\Content');
         $factory->setDatabase(Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class));
         $factory->setDispatcher(Factory::getContainer()->get(\Joomla\Event\DispatcherInterface::class));
