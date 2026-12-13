@@ -29,7 +29,6 @@
                     description="PLG_SYSTEM_CUSTOMFILTERS_FIELD_MENU_ITEMS_DESC"
                     multiple="true"
                     published="1"
-                    layout="joomla.form.field.list-fancy-select"
                 />
                 <field
                     name="field_ids"
@@ -40,7 +39,6 @@
                     key_field="id"
                     value_field="title"
                     multiple="true"
-                    layout="joomla.form.field.list-fancy-select"
                 />
             </fieldset>
         </fields>
