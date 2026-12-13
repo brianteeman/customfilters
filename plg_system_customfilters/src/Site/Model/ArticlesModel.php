@@ -91,11 +91,11 @@ final class ArticlesModel extends CoreArticlesModel
 
             $fieldName = (string) $db->loadResult();
 
-            if ($fieldAlias === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldAlias)) {
+            if ($fieldName === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldName)) {
                 continue;
             }
 
-            $values = $input->get($fieldAlias, [], 'array');
+            $values = $input->get($fieldName, [], 'array');
 
             if (!is_array($values)) {
                 $values = [$values];
@@ -177,7 +177,7 @@ final class ArticlesModel extends CoreArticlesModel
 
         foreach (array_unique(array_map('intval', $fieldIds)) as $fieldId) {
             $fieldQuery = $db->createQuery()
-                ->select($db->quoteName('alias'))
+                ->select($db->quoteName('name'))
                 ->from($db->quoteName('#__fields'))
                 ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
                 ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
@@ -186,16 +186,16 @@ final class ArticlesModel extends CoreArticlesModel
                 ->where($db->quoteName('access') . ' IN (' . implode(',', $viewLevels) . ')');
 
             $db->setQuery($fieldQuery);
-            $fieldAlias = (string) $db->loadResult();
+            $fieldName = (string) $db->loadResult();
 
-            if ($fieldAlias === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldAlias)) {
+            if ($fieldName === '' || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $fieldName)) {
                 continue;
             }
 
-            $values = $input->get($fieldAlias, [], 'array');
+            $values = $input->get($fieldName, [], 'array');
 
             if (is_array($values) && $values) {
-                $pagination->setAdditionalUrlParam($fieldAlias, $values);
+                $pagination->setAdditionalUrlParam($fieldName, $values);
             }
         }
 
