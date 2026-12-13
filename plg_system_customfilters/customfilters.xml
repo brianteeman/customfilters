@@ -2,6 +2,8 @@
 <extension type="plugin" group="system" method="upgrade">
     <name>PLG_SYSTEM_CUSTOMFILTERS</name>
     <author>Brian Teeman</author>
+    <authorEmail>brian@teeman.net</authorEmail>
+    <authorUrl>https://brian.teeman.net</authorUrl>
     <creationDate>December 2026</creationDate>
     <copyright>(C) 2026 Brian Teeman</copyright>
     <license>GNU General Public License version 2 or later</license>
