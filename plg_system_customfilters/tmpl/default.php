@@ -60,7 +60,7 @@ document.querySelectorAll('.com-content-custom-filters').forEach((form) => {
         const filters = new Map();
 
         form.querySelectorAll('input[type="checkbox"]:checked').forEach((checkbox) => {
-            const name = checkbox.name.replace(/\\[\\]$/, '');
+            const name = checkbox.name.replace(/\[\]$/, '');
 
             if (!filters.has(name)) {
                 filters.set(name, []);
@@ -69,14 +69,13 @@ document.querySelectorAll('.com-content-custom-filters').forEach((form) => {
             filters.get(name).push(checkbox.value);
         });
 
-        url.search = '';
-        url.searchParams.set('Itemid', '<?php echo (int) $displayData['menuItemId']; ?>');
+        const query = ['Itemid=<?php echo (int) $displayData['menuItemId']; ?>'];
 
         filters.forEach((values, name) => {
-            url.searchParams.set(name, values.join(','));
+            query.push(encodeURIComponent(name) + '=' + values.map((value) => encodeURIComponent(value)).join(','));
         });
 
-        window.location.href = url.toString();
+        window.location.href = url.origin + url.pathname + '?' + query.join('&') + url.hash;
     });
 });
 </script>
