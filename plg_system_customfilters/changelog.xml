@@ -4,11 +4,13 @@
         <release>0.1.0</release>
         <date>2026-12-13</date>
         <description>
-            <item>Added frontend filter controls for configured article custom fields.</item>
-            <item>Applied selected field values in the article database query before pagination.</item>
-            <item>Added configuration for Category Blog menu items and published article custom fields.</item>
-            <item>Limited the custom Articles model replacement to configured Category Blog menu items.</item>
-            <item>Initial proof-of-concept development.</item>
+            <item>Added configurable filters for Joomla Category Blog and Category List menu items.</item>
+            <item>Added support for published List and Checkboxes article custom fields.</item>
+            <item>Built filter options from values assigned to published articles in the menu item's main category.</item>
+            <item>Applied selected field values in the article database query before pagination, using OR within a field and AND between fields.</item>
+            <item>Preserved selected filters in pagination links and supported URL-based filter preselection.</item>
+            <item>Added an overridable frontend filter controls layout.</item>
+            <item>Applied article publication, viewing-access and menu-item language restrictions when building available filter options.</item>
         </description>
     </changelog>
 </changelogs>
