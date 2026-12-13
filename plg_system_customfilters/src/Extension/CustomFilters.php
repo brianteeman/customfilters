@@ -142,6 +142,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
             $user        = $app->getIdentity();
             $viewLevels  = array_map('intval', $user->getAuthorisedViewLevels());
+            $viewLevels  = $viewLevels ?: [1];
             $now         = $db->quote(Factory::getDate()->toSql());
             $valuesQuery = $db->createQuery()
                 ->select('DISTINCT ' . $db->quoteName('fv.value'))
@@ -168,7 +169,10 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 $current = [$current];
             }
 
-            $current = array_map('strval', $current);
+            $current = array_values(array_filter(
+                array_map(static fn ($value): string => is_scalar($value) ? (string) $value : '', $current),
+                static fn (string $value): bool => $value !== ''
+            ));
             $controlId = 'custom-filter-' . $fieldId;
 
             $html .= '<div class="col-sm-6 col-lg-3">';
