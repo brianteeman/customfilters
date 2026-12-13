@@ -40,9 +40,11 @@ final class ArticlesModel extends CoreArticlesModel
             return $query;
         }
 
-        $params = new Registry($plugin->params);
-        $input  = Factory::getApplication()->getInput();
-        $itemId = $input->getInt('Itemid');
+        $params     = new Registry($plugin->params);
+        $app        = Factory::getApplication();
+        $input      = $app->getInput();
+        $activeMenu = $app->getMenu()->getActive();
+        $itemId     = $input->getInt('Itemid', (int) ($activeMenu->id ?? 0));
         $rules  = $this->normaliseConfigValue($params->get('rules', []));
 
         if (!$itemId || !is_array($rules)) {
@@ -81,7 +83,7 @@ final class ArticlesModel extends CoreArticlesModel
 
         foreach ($fieldIds as $fieldId) {
             $fieldQuery = $db->createQuery()
-                ->select($db->quoteName('name'))
+                ->select($db->quoteName(['name', 'fieldparams']))
                 ->from($db->quoteName('#__fields'))
                 ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
                 ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
@@ -154,8 +156,9 @@ final class ArticlesModel extends CoreArticlesModel
             return $pagination;
         }
 
-        $params = new Registry($plugin->params);
-        $itemId = $input->getInt('Itemid');
+        $params     = new Registry($plugin->params);
+        $activeMenu = $app->getMenu()->getActive();
+        $itemId     = $input->getInt('Itemid', (int) ($activeMenu->id ?? 0));
         $rules  = $this->normaliseConfigValue($params->get('rules', []));
 
         if (!$itemId || !is_array($rules)) {
