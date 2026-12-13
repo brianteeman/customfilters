@@ -22,13 +22,13 @@ $filters = $displayData['filters'] ?? [];
             <fieldset class="col-sm-6 col-lg-3">
                 <legend class="fs-6"><?php echo htmlspecialchars($filter['title'], ENT_QUOTES, 'UTF-8'); ?></legend>
                 <div class="d-flex flex-column gap-1">
-                    <?php foreach ($filter['options'] as $option) : ?>
+                    <?php foreach ($filter['options'] as $index => $option) : ?>
                         <div class="form-check">
                             <input
                                 class="form-check-input"
                                 type="checkbox"
                                 id="<?php echo htmlspecialchars($option['id'], ENT_QUOTES, 'UTF-8'); ?>"
-                                name="cf[<?php echo (int) $filter['id']; ?>][]"
+                                name="<?php echo htmlspecialchars($filter['alias'], ENT_QUOTES, 'UTF-8'); ?>[<?php echo (int) $index; ?>]"
                                 value="<?php echo htmlspecialchars($option['value'], ENT_QUOTES, 'UTF-8'); ?>"
                                 <?php echo $option['selected'] ? 'checked' : ''; ?>
                             >
