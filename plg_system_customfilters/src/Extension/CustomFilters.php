@@ -174,20 +174,23 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
                 array_map(static fn ($value): string => is_scalar($value) ? (string) $value : '', $current),
                 static fn (string $value): bool => $value !== ''
             ));
-            $controlId = 'custom-filter-' . $fieldId;
+            $html .= '<fieldset class="col-sm-6 col-lg-3">';
+            $html .= '<legend class="fs-6">' . htmlspecialchars($fieldTitle, ENT_QUOTES, 'UTF-8') . '</legend>';
+            $html .= '<div class="d-flex flex-column gap-1">';
 
-            $html .= '<div class="col-sm-6 col-lg-3">';
-            $html .= '<label class="form-label" for="' . $controlId . '">' . htmlspecialchars($fieldTitle, ENT_QUOTES, 'UTF-8') . '</label>';
-            $html .= '<select class="form-select" id="' . $controlId . '" name="cf[' . $fieldId . '][]" multiple size="4">';
+            foreach ($values as $index => $value) {
+                $value       = (string) $value;
+                $isSelected  = in_array($value, $current, true);
+                $controlId   = 'custom-filter-' . $fieldId . '-' . $index;
+                $escapedValue = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 
-            foreach ($values as $value) {
-                $value = (string) $value;
-                $isSelected = in_array($value, $current, true);
-                $html .= '<option value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"' . ($isSelected ? ' selected' : '') . '>';
-                $html .= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '</option>';
+                $html .= '<div class="form-check">';
+                $html .= '<input class="form-check-input" type="checkbox" id="' . $controlId . '" name="cf[' . $fieldId . '][]" value="' . $escapedValue . '"' . ($isSelected ? ' checked' : '') . '>';
+                $html .= '<label class="form-check-label" for="' . $controlId . '">' . $escapedValue . '</label>';
+                $html .= '</div>';
             }
 
-            $html .= '</select></div>';
+            $html .= '</div></fieldset>';
         }
 
         $html .= '<div class="col-auto d-flex gap-2">';
