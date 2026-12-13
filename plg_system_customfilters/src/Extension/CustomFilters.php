@@ -128,17 +128,29 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         foreach ($fields as $fieldId) {
             $fieldQuery = $db->createQuery()
-                ->select($db->quoteName('title'))
+                ->select($db->quoteName(['title', 'fieldparams']))
                 ->from($db->quoteName('#__fields'))
                 ->where($db->quoteName('id') . ' = ' . (int) $fieldId)
                 ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
                 ->where($db->quoteName('state') . ' = 1');
 
             $db->setQuery($fieldQuery);
-            $fieldTitle = $db->loadResult();
+            $field = $db->loadAssoc();
 
-            if (!$fieldTitle) {
+            if (!$field || !$field['title']) {
                 continue;
+            }
+
+            $fieldTitle = $field['title'];
+            $fieldParams = json_decode($field['fieldparams'], true) ?: [];
+            $optionLabels = [];
+
+            foreach ($fieldParams['options'] ?? [] as $option) {
+                if (!is_array($option) || !isset($option['value'], $option['name'])) {
+                    continue;
+                }
+
+                $optionLabels[(string) $option['value']] = Text::_((string) $option['name']);
             }
 
             $user        = $app->getIdentity();
@@ -179,14 +191,16 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             $html .= '<div class="d-flex flex-column gap-1">';
 
             foreach ($values as $index => $value) {
-                $value       = (string) $value;
-                $isSelected  = in_array($value, $current, true);
-                $controlId   = 'custom-filter-' . $fieldId . '-' . $index;
+                $value        = (string) $value;
+                $label        = $optionLabels[$value] ?? $value;
+                $isSelected   = in_array($value, $current, true);
+                $controlId    = 'custom-filter-' . $fieldId . '-' . $index;
                 $escapedValue = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+                $escapedLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
 
                 $html .= '<div class="form-check">';
                 $html .= '<input class="form-check-input" type="checkbox" id="' . $controlId . '" name="cf[' . $fieldId . '][]" value="' . $escapedValue . '"' . ($isSelected ? ' checked' : '') . '>';
-                $html .= '<label class="form-check-label" for="' . $controlId . '">' . $escapedValue . '</label>';
+                $html .= '<label class="form-check-label" for="' . $controlId . '">' . $escapedLabel . '</label>';
                 $html .= '</div>';
             }
 
