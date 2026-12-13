@@ -42,7 +42,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Replace the com_content MVC factory on configured Category Blog menu items.
+     * Replace the com_content MVC factory on configured Category Blog and Category List menu items.
      *
      * @return void
      */
@@ -68,7 +68,9 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        if ($activeMenu->getParams()->get('layout_type') !== 'blog') {
+        $layout = $activeMenu->getParams()->get('layout_type', 'blog');
+
+        if (!in_array($layout, ['blog', 'list'], true)) {
             return;
         }
 
@@ -81,7 +83,7 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Add the filter controls after the Category Blog title.
+     * Add the filter controls after the category title.
      *
      * @param   AfterTitleEvent  $event  Content event.
      *
@@ -107,7 +109,9 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
 
         $fields = $this->getConfiguredFieldsForMenuItem((int) $activeMenu->id);
 
-        if (!$fields || $activeMenu->getParams()->get('layout_type') !== 'blog') {
+        $layout = $activeMenu->getParams()->get('layout_type', 'blog');
+
+        if (!$fields || !in_array($layout, ['blog', 'list'], true)) {
             return;
         }
 
@@ -212,8 +216,9 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
             'action'    => '',
             'categoryId' => (int) $app->getInput()->getInt('id'),
             'menuItemId' => (int) $activeMenu->id,
-            'clearUrl'  => Route::_('index.php?option=com_content&view=category&layout=blog&id='
-                . (int) $app->getInput()->getInt('id') . '&Itemid=' . (int) $activeMenu->id),
+            'layout'     => $layout,
+            'clearUrl'   => Route::_('index.php?option=com_content&view=category&layout='
+                . $layout . '&id=' . (int) $app->getInput()->getInt('id') . '&Itemid=' . (int) $activeMenu->id),
         ];
 
         ob_start();
