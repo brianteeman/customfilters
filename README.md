@@ -86,6 +86,8 @@ To publish a release:
 
 Do not create the GitHub Release or upload the ZIP manually; pushing the version tag triggers the release workflow.
 
+### Pre-release reminder
+
 Before the final release, review whether the filter JavaScript should be moved into Joomla's Web Asset Manager rather than being included directly in the page template.
 
 ## Development
