@@ -49,11 +49,4 @@ $filters = $displayData['filters'] ?? [];
         </div>
     </div>
 
-    <input type="hidden" name="option" value="com_content">
-    <input type="hidden" name="view" value="category">
-    <?php if (($displayData['layout'] ?? '') === 'blog') : ?>
-        <input type="hidden" name="layout" value="blog">
-    <?php endif; ?>
-    <input type="hidden" name="id" value="<?php echo (int) ($displayData['categoryId'] ?? 0); ?>">
-    <input type="hidden" name="Itemid" value="<?php echo (int) ($displayData['menuItemId'] ?? 0); ?>">
 </form>
