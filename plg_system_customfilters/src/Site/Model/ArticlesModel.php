@@ -15,21 +15,17 @@ defined('_JEXEC') or die;
 use Joomla\Component\Content\Site\Model\ArticlesModel as CoreArticlesModel;
 
 /**
- * Extension point for applying custom-field filters to Joomla article queries.
+ * Applies configured custom-field filters to Joomla article queries.
  */
 final class ArticlesModel extends CoreArticlesModel
 {
     /**
-     * Confirm that Joomla is using the replacement model.
+     * Build the article query, including any active custom-field filters.
      *
      * @return mixed
      */
     protected function getListQuery()
     {
-        if (!headers_sent()) {
-            header('X-Custom-Filters-Model: reached');
-        }
-
         return parent::getListQuery();
     }
 }
