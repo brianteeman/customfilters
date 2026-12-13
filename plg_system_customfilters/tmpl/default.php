@@ -28,7 +28,7 @@ $filters = $displayData['filters'] ?? [];
                                 class="form-check-input"
                                 type="checkbox"
                                 id="<?php echo htmlspecialchars($option['id'], ENT_QUOTES, 'UTF-8'); ?>"
-                                name="<?php echo htmlspecialchars($filter['alias'], ENT_QUOTES, 'UTF-8'); ?>[<?php echo (int) $index; ?>]"
+                                name="<?php echo htmlspecialchars($filter['alias'], ENT_QUOTES, 'UTF-8'); ?>[]"
                                 value="<?php echo htmlspecialchars($option['value'], ENT_QUOTES, 'UTF-8'); ?>"
                                 <?php echo $option['selected'] ? 'checked' : ''; ?>
                             >
@@ -50,3 +50,33 @@ $filters = $displayData['filters'] ?? [];
     </div>
 
 </form>
+
+<script>
+document.querySelectorAll('.com-content-custom-filters').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const url = new URL(form.action, window.location.href);
+        const filters = new Map();
+
+        form.querySelectorAll('input[type="checkbox"]:checked').forEach((checkbox) => {
+            const name = checkbox.name.replace(/\\[\\]$/, '');
+
+            if (!filters.has(name)) {
+                filters.set(name, []);
+            }
+
+            filters.get(name).push(checkbox.value);
+        });
+
+        url.search = '';
+        url.searchParams.set('Itemid', '<?php echo (int) $displayData['menuItemId']; ?>');
+
+        filters.forEach((values, name) => {
+            url.searchParams.set(name, values.join(','));
+        });
+
+        window.location.href = url.toString();
+    });
+});
+</script>
