@@ -15,7 +15,7 @@
             type="sql"
             label="PLG_SYSTEM_CUSTOMFILTERS_FIELD_FIELDS_LABEL"
             description="PLG_SYSTEM_CUSTOMFILTERS_FIELD_FIELDS_DESC"
-            query="SELECT id, title FROM #__fields WHERE context = 'com_content.article' AND state = 1 ORDER BY title"
+            query="SELECT id, title FROM #__fields WHERE context = 'com_content.article' AND state = 1 AND type IN ('list', 'checkboxes') ORDER BY title"
             key_field="id"
             value_field="title"
             multiple="true"
