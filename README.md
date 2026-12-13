@@ -2,23 +2,23 @@
 
 A Joomla system plugin that turns selected Joomla article custom fields into database-backed filters for Category Blog and Category List menu items.
 
-The goal is to retain Joomla's standard `com_content` category blog, article layouts and pagination while applying custom-field constraints in the database query, before pagination is calculated.
+The plugin keeps Joomla's standard `com_content` category layouts and pagination while applying custom-field constraints in the database query, before pagination is calculated.
 
 ## Development status
 
-**Proof of concept.** The first milestone is to establish a safe way to customise the `com_content` Articles model query from a system plugin without maintaining a fork or copy of Joomla core code.
+The initial feature set is implemented. It supports List and Checkboxes article custom fields, Category Blog and Category List menu items, URL-based filter preselection, and template overrides.
 
-The extension is not yet ready for production use.
+It is still under active development and needs wider testing on different Joomla installations, particularly multilingual sites and sites using restricted custom-field access levels. It should not yet be considered a production release.
 
-## Planned behaviour
+## Requirements and supported fields
 
-- Configure the menu items on which filtering is enabled.
-- Configure the custom fields used as filters.
-- Generate filter controls and their options dynamically from Joomla custom fields.
-- Support multiple selected values within a field using OR logic.
-- Combine selections across different fields using AND logic.
-- Apply filtering in SQL so Joomla's normal pagination and total-result count remain correct.
-- Leave all unconfigured menu items and other component views untouched.
+- Joomla 6.x (initial development target: Joomla 6.2)
+- PHP version supported by the targeted Joomla release
+- Published article custom fields of type **List** or **Checkboxes**
+
+Each configured rule targets one Category Blog or Category List menu item and selects the custom fields to display as filters. Filter options are drawn from values assigned to published articles directly in that menu item's main category; child categories are not included.
+
+The plugin displays both supported field types as checkbox filters. Joomla's Checkboxes field type can store multiple values for an article.
 
 ## How filter selections are combined
 
@@ -32,7 +32,7 @@ AND (Material = Linen OR Material = Polycotton)
 AND Size = Medium
 ```
 
-An article must therefore match the selected Colour and Size, and it must match at least one of the selected Material options. Selecting multiple options broadens the matches within that filter, while adding another filter narrows the results.
+An article must therefore match the selected Colour and Size, and it must match at least one of the selected Material options.
 
 ## Filter display
 
@@ -65,11 +65,6 @@ The installable plugin lives in `plg_system_customfilters`. The repository also 
 ## Development
 
 Work is carried out on feature branches. The `main` branch is reserved for explicitly approved releases.
-
-## Requirements
-
-- Joomla 6.x (initial development target: Joomla 6.2)
-- PHP version supported by the targeted Joomla release
 
 ## License
 
