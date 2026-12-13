@@ -19,6 +19,32 @@
         <language tag="en-GB">language/en-GB/plg_system_customfilters.ini</language>
         <language tag="en-GB">language/en-GB/plg_system_customfilters.sys.ini</language>
     </languages>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field
+                    name="menu_items"
+                    type="menuitem"
+                    label="PLG_SYSTEM_CUSTOMFILTERS_FIELD_MENU_ITEMS_LABEL"
+                    description="PLG_SYSTEM_CUSTOMFILTERS_FIELD_MENU_ITEMS_DESC"
+                    multiple="true"
+                    published="1"
+                    layout="joomla.form.field.list-fancy-select"
+                />
+                <field
+                    name="field_ids"
+                    type="sql"
+                    label="PLG_SYSTEM_CUSTOMFILTERS_FIELD_FIELDS_LABEL"
+                    description="PLG_SYSTEM_CUSTOMFILTERS_FIELD_FIELDS_DESC"
+                    query="SELECT id, title FROM #__fields WHERE context = 'com_content.article' AND state = 1 ORDER BY title"
+                    key_field="id"
+                    value_field="title"
+                    multiple="true"
+                    layout="joomla.form.field.list-fancy-select"
+                />
+            </fieldset>
+        </fields>
+    </config>
     <updateservers>
         <server type="extension" name="Custom Filters Updates">https://raw.githubusercontent.com/brianteeman/customfilters/main/update.xml</server>
     </updateservers>
