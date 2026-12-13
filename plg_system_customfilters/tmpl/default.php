@@ -30,6 +30,7 @@ $filters = $displayData['filters'] ?? [];
                                 id="<?php echo htmlspecialchars($option['id'], ENT_QUOTES, 'UTF-8'); ?>"
                                 name="<?php echo htmlspecialchars($filter['alias'], ENT_QUOTES, 'UTF-8'); ?>[]"
                                 value="<?php echo htmlspecialchars($option['value'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-url-value="<?php echo htmlspecialchars($option['urlValue'], ENT_QUOTES, 'UTF-8'); ?>"
                                 <?php echo $option['selected'] ? 'checked' : ''; ?>
                             >
                             <label class="form-check-label" for="<?php echo htmlspecialchars($option['id'], ENT_QUOTES, 'UTF-8'); ?>">
@@ -66,10 +67,10 @@ document.querySelectorAll('.com-content-custom-filters').forEach((form) => {
                 filters.set(name, []);
             }
 
-            filters.get(name).push(checkbox.value);
+            filters.get(name).push(checkbox.dataset.urlValue);
         });
 
-        const query = ['Itemid=<?php echo (int) $displayData['menuItemId']; ?>'];
+        const query = [];
 
         filters.forEach((values, name) => {
             query.push(encodeURIComponent(name) + '=' + values.map((value) => encodeURIComponent(value)).join(','));
