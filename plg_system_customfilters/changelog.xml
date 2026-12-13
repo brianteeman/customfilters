@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<changelogs>
+    <changelog>
+        <release>0.1.0</release>
+        <date>2026-12-13</date>
+        <description>
+            <item>Initial proof-of-concept development.</item>
+        </description>
+    </changelog>
+</changelogs>

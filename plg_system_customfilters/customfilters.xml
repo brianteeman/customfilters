@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_CUSTOMFILTERS</name>
+    <author>Brian Teeman</author>
+    <creationDate>December 2026</creationDate>
+    <copyright>(C) 2026 Brian Teeman</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <version>0.1.0</version>
+    <changelogurl>https://raw.githubusercontent.com/brianteeman/customfilters/main/plg_system_customfilters/changelog.xml</changelogurl>
+    <description>PLG_SYSTEM_CUSTOMFILTERS_XML_DESCRIPTION</description>
+    <namespace path="src">Teeman\Plugin\System\CustomFilters</namespace>
+    <files>
+        <folder plugin="customfilters">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+        <filename>changelog.xml</filename>
+    </files>
+    <languages>
+        <language tag="en-GB">language/en-GB/plg_system_customfilters.ini</language>
+        <language tag="en-GB">language/en-GB/plg_system_customfilters.sys.ini</language>
+    </languages>
+    <updateservers>
+        <server type="extension" name="Custom Filters Updates">https://raw.githubusercontent.com/brianteeman/customfilters/main/update.xml</server>
+    </updateservers>
+</extension>

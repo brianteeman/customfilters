@@ -1,0 +1,27 @@
+name: Release Joomla plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create plugin package
+        run: cd plg_system_customfilters && zip -r ../plg_system_customfilters.zip . -x '*.DS_Store'
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: plg_system_customfilters.zip
