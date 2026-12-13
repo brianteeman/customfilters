@@ -32,16 +32,16 @@ final class CustomFilters extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onAfterInitialise' => 'onAfterInitialise',
+            'onAfterRoute' => 'onAfterRoute',
         ];
     }
 
     /**
-     * Replace the com_content MVC factory for the current frontend category request.
+     * Replace the com_content MVC factory after the frontend route has been parsed.
      *
      * @return void
      */
-    public function onAfterInitialise(): void
+    public function onAfterRoute(): void
     {
         $app = $this->getApplication();
 
